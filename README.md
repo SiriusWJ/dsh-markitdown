@@ -1,8 +1,7 @@
 # dsh-markitdown
 
-[![npm](https://img.shields.io/npm/v/dsh-markitdown)](https://www.npmjs.com/package/dsh-markitdown)
+[![Release](https://img.shields.io/github/v/release/SiriusWJ/dsh-markitdown)](https://github.com/SiriusWJ/dsh-markitdown/releases/latest)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![stars](https://img.shields.io/github/stars/jiekesu967/dsh-markitdown)](https://github.com/jiekesu967/dsh-markitdown)
 
 [English](README.en.md) | 中文
 
@@ -58,22 +57,19 @@ markitdown({ input: "https://example.com/spec.html" })
 
 ### 版本要求
 
-需要 DeepSeek Harness `0.1.5-rc.1` 或更新，**0.1.x 与 0.2.x 两条发布线都支持**：
+这是 [jiekesu967/dsh-markitdown](https://github.com/jiekesu967/dsh-markitdown) 的 DSH 0.3 兼容分支。DSH 0.1 / 0.2 用户请继续使用上游版本。**直接安装 npm 同名包会得到上游版本，而不是本分支。**
 
 ```jsonc
-"engines": { "dsh": ">=0.1.5-rc.1 <0.3.0-0" }
+"engines": { "dsh": "^0.3.0-rc.2" }
 ```
 
-已在 `0.1.5-rc.2`、`0.2.0-rc.2`、`0.2.1-rc.5` 与 `0.2.2-alpha.2` 上验证：每条线上构建、类型检查与
-测试套件均通过；并且在 `0.2.1-rc.5` 上从真实 profile 完成了一次挂载，`markitdown` 工具成功注册并
-转换了文件。0.2 线把 harness 自身的 schemastery 依赖提到 `~3.18.4`（0.2.1 为 `~3.18.5`）、cordis
-提到 `~4.0.4`（0.2.1 为 `~4.0.5`），但都没有触及本插件——本插件只绑定 `tools.register` 与
-schemastery DSL，上述版本上的编译产物完全一致。
+桌面版：在插件管理器中使用下面的安装地址，按提示重新加载后，新建**标准模式**会话。DSH `0.3.0-rc.3` 的内置聊天模式只提供网页工具。
 
-该范围有意允许预发布版本：DSH 会按预发布语义比较 `engines.dsh`，因此无需为每个 0.2.x 预发布版
-单独收紧范围。
+```text
+https://github.com/SiriusWJ/dsh-markitdown/releases/download/v0.3.0/dsh-markitdown-0.3.0.tgz
+```
 
-Node 要求 `^22.19.0 || >=24.0.0`。
+命令行版需要 Node `^24.22.3 || >=26.13.1`。
 
 下文所有安装方式都经由 `dsh plugin`，它调用 pnpm，因此请确保 `pnpm` 在 `PATH` 上
 （`npm install -g pnpm`）。
@@ -81,29 +77,20 @@ Node 要求 `^22.19.0 || >=24.0.0`。
 ### 从 GitHub 安装
 
 ```sh
-dsh plugin --profile web add github:jiekesu967/dsh-markitdown
+dsh plugin --profile web add github:SiriusWJ/dsh-markitdown#v0.3.0
 ```
 
 编译产物 `lib/` 已提交进仓库，这条路不需要任何构建步骤。
 
 ### 从 Release 压缩包安装
 
-从 [Releases](https://github.com/jiekesu967/dsh-markitdown/releases) 下载
-`dsh-markitdown-<version>.tgz`，然后：
+也可以通过 Release 地址直接安装：
 
 ```sh
-dsh plugin --profile web add ./dsh-markitdown-<version>.tgz
+dsh plugin --profile web add https://github.com/SiriusWJ/dsh-markitdown/releases/download/v0.3.0/dsh-markitdown-0.3.0.tgz
 ```
 
-### 从 npm 安装
-
-```sh
-dsh plugin --profile web add dsh-markitdown
-```
-
-npm 包由本仓库发布：<https://www.npmjs.com/package/dsh-markitdown>。
-
-重启 `dsh web`，`markitdown` 工具会在下一个会话中出现。
+重启 `dsh web`，在标准模式下新建会话即可使用 `markitdown`。
 
 除此之外无需任何依赖。若要 PDF、OCR、音频与完整保真的 Office 转换，任选其一：
 
@@ -147,9 +134,8 @@ harness 进程的环境。
 
 ## 值得知道的行为
 
-- **相对路径按会话工作区解析**，与内置文件工具完全一致，而不是 harness 进程的工作目录。
-- **`output` 走文件系统 seam**，因此会话级沙箱策略与"先观察后写入"规则都会生效；
-  覆盖已存在的文件会先读取它。
+- **相对路径跟随当前工作树**。一次转换的输入和输出使用同一个会话工作目录。
+- **`output` 按会话沙箱策略写入**，覆盖已有文件前会先读取。若配置了沙箱策略但没有 DSH 文件系统服务，插件会拒绝写入。
 - **输入不存在时在启动任何子进程之前就失败**，给出一句清晰的说明，而不是引擎的 traceback。
 - **截断会被告知**：Markdown 超过 `maxChars` 且未给 `output` 路径时，结果里会说明被截断以及如何取全文。
 - **子进程一律 `shell: false`**：含 shell 元字符的文件名或 URL 只会是一个 argv 元素，永远不可能变成命令。

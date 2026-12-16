@@ -21,8 +21,9 @@ import { access, mkdir, open, writeFile } from 'node:fs/promises'
 import { basename, dirname, isAbsolute, resolve as resolvePath } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
 import type { FsTarget } from '@deepseek-ai/dsh-fs'
+import type { SandboxExecutionPolicy } from '@deepseek-ai/dsh-sandbox'
+import type {} from '@deepseek-ai/dsh-sandbox-policy'
 import { defineTool } from '@deepseek-ai/dsh-tools'
 import z from '@deepseek-ai/schemastery'
 import {
@@ -193,10 +194,11 @@ export function apply(ctx: Context, config: Config): void {
               throw new Error(`unknown engine "${args.engine}"; expected one of ${ENGINE_CHOICES.join(', ')}`)
             }
             const requested: EngineChoice = args.engine ?? config.engine
-            // Relative paths resolve against the calling session's workspace,
-            // exactly like the built-in file tools; the filesystem backend's own
-            // default would be the host process cwd, which is a different place.
-            const cwd = exec.agent?.session.header.cwd
+            // The header records the original project, not a later worktree.
+            // Snapshot one policy for both paths, even across a slow conversion.
+            const session = exec.agent?.session
+            const policy = ctx.get('sandboxPolicy')?.resolve({ session })
+            const cwd = policy?.workspaceRoot ?? session?.header.cwd
 
             const target = parseInput(raw, config.allowUrls)
             const activeChain = chainFor(requested)
@@ -228,7 +230,7 @@ export function apply(ctx: Context, config: Config): void {
             }
 
             if (args.output !== undefined && args.output.trim() !== '') {
-              result.outputPath = await writeOutput(ctx, args.output.trim(), markdown, exec.signal, exec.agent?.session)
+              result.outputPath = await writeOutput(ctx, args.output.trim(), markdown, exec.signal, cwd, policy)
               notes.push(
                 `The full Markdown is on disk at ${result.outputPath}; read it with the file tools instead of converting again.`,
               )
@@ -460,16 +462,12 @@ async function writeOutput(
   rawOutput: string,
   markdown: string,
   signal: AbortSignal,
-  session: Agent['session'] | undefined,
+  cwd: string | undefined,
+  policy: SandboxExecutionPolicy | undefined,
 ): Promise<string> {
   const fs = ctx.get('fs')
   if (fs !== undefined) {
-    // Mirror `dsh-tool-fs`: the per-session sandbox policy supplies both the
-    // write mode and the workspace root the path must land inside, otherwise the
-    // backend fences the write against its own (host-level) default root.
-    const sandbox = ctx.get('sandboxPolicy')
-    const policy = sandbox?.resolve(session === undefined ? undefined : { session })
-    const target = await fs.resolve(expandHome(rawOutput), resolveOptions(policy?.workspaceRoot, signal))
+    const target = await fs.resolve(expandHome(rawOutput), resolveOptions(cwd, signal))
     // Observe an existing file first: the filesystem policy turns an unobserved
     // write into a create-if-absent intent, which would fail on a real file.
     const info = await fs.stat(target, signal)
@@ -484,8 +482,9 @@ async function writeOutput(
     return fs.processPath(target)
   }
 
+  if (policy !== undefined) throw new Error('Cannot enforce the session write policy without the DSH filesystem service')
   const expanded = expandHome(rawOutput)
-  const absolute = isAbsolute(expanded) ? expanded : resolvePath(process.cwd(), expanded)
+  const absolute = isAbsolute(expanded) ? expanded : resolvePath(cwd ?? process.cwd(), expanded)
   await mkdir(dirname(absolute), { recursive: true })
   await writeFile(absolute, markdown, 'utf8')
   return absolute

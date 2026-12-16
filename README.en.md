@@ -1,8 +1,7 @@
 # dsh-markitdown
 
-[![npm](https://img.shields.io/npm/v/dsh-markitdown)](https://www.npmjs.com/package/dsh-markitdown)
+[![Release](https://img.shields.io/github/v/release/SiriusWJ/dsh-markitdown)](https://github.com/SiriusWJ/dsh-markitdown/releases/latest)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![stars](https://img.shields.io/github/stars/jiekesu967/dsh-markitdown)](https://github.com/jiekesu967/dsh-markitdown)
 
 English | [中文](README.md)
 
@@ -62,24 +61,19 @@ says so and names the command that unlocks full fidelity.
 
 ### Requirements
 
-DeepSeek Harness `0.1.5-rc.1` or newer on either release line — **0.1.x and 0.2.x are both
-supported**:
+This fork of [jiekesu967/dsh-markitdown](https://github.com/jiekesu967/dsh-markitdown) targets DSH 0.3. For DSH 0.1 / 0.2 use upstream. **The npm package with the same name is upstream, not this fork.**
 
 ```jsonc
-"engines": { "dsh": ">=0.1.5-rc.1 <0.3.0-0" }
+"engines": { "dsh": "^0.3.0-rc.2" }
 ```
 
-Verified against harness `0.1.5-rc.2`, `0.2.0-rc.2`, `0.2.1-rc.5`, and `0.2.2-alpha.2`: the
-build, the type check, and the test suite pass on each, and on `0.2.1-rc.5` the plugin was also
-mounted from a real profile, where the `markitdown` tool registered and converted a file. The 0.2
-line raised the harness's own schemastery dependency to `~3.18.4` (0.2.1: `~3.18.5`) and cordis to
-`~4.0.4` (0.2.1: `~4.0.5`); neither affected this plugin, which only binds `tools.register` and the
-schemastery DSL — its compiled output is identical across these versions.
+On Desktop, paste this URL into Plugin Manager, reload as prompted and start a **Standard** session. The built-in Chat preset in DSH `0.3.0-rc.3` only offers web tools.
 
-The range deliberately admits prereleases: DSH compares `engines.dsh` with prerelease semantics, so
-each 0.2.x prerelease is covered without pinning it.
+```text
+https://github.com/SiriusWJ/dsh-markitdown/releases/download/v0.3.0/dsh-markitdown-0.3.0.tgz
+```
 
-Node `^22.19.0 || >=24.0.0`.
+For the CLI use Node `^24.22.3 || >=26.13.1`.
 
 Every install below goes through `dsh plugin`, which runs pnpm, so make sure `pnpm` is on your
 `PATH` (`npm install -g pnpm`).
@@ -87,30 +81,20 @@ Every install below goes through `dsh plugin`, which runs pnpm, so make sure `pn
 ### From GitHub
 
 ```sh
-dsh plugin --profile web add github:jiekesu967/dsh-markitdown
+dsh plugin --profile web add github:SiriusWJ/dsh-markitdown#v0.3.0
 ```
 
 The compiled `lib/` is committed, so this path needs no build step.
 
 ### From a release tarball
 
-Download `dsh-markitdown-<version>.tgz` from
-[Releases](https://github.com/jiekesu967/dsh-markitdown/releases), then:
+Alternatively, install directly from the release URL:
 
 ```sh
-dsh plugin --profile web add ./dsh-markitdown-<version>.tgz
+dsh plugin --profile web add https://github.com/SiriusWJ/dsh-markitdown/releases/download/v0.3.0/dsh-markitdown-0.3.0.tgz
 ```
 
-### From npm
-
-```sh
-dsh plugin --profile web add dsh-markitdown
-```
-
-The package is published from this repository:
-<https://www.npmjs.com/package/dsh-markitdown>.
-
-Then restart `dsh web`. The `markitdown` tool appears in the next session.
+Restart `dsh web` and start a Standard session to use `markitdown`.
 
 Nothing else is required. For PDF, OCR, audio, and full-fidelity Office conversion, install
 one of:
@@ -156,10 +140,8 @@ the environment of the whole harness.
 
 ## Behaviour worth knowing
 
-- **Relative paths resolve against the session workspace**, exactly like the built-in file
-  tools, not the harness process working directory.
-- **`output` writes through the filesystem seam**, so the per-session sandbox policy and the
-  read-before-write observation rule both apply. Writing to an existing file re-reads it first.
+- **Relative paths follow the current worktree**. Input and output share one session directory per conversion.
+- **`output` respects the session sandbox policy** and reads existing files before overwriting them. If a policy is set but the DSH filesystem service is missing, writes are refused.
 - **A missing input fails before any subprocess starts**, with one clear sentence instead of an
   engine traceback.
 - **Truncation is announced.** If the Markdown exceeds `maxChars` and no `output` path was

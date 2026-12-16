@@ -17,7 +17,7 @@ function harness(options = {}) {
   const context = {
     effect: (fn) => fn(),
     tools: { register: (registered) => { definition = registered; return () => {} } },
-    get: (name) => (name === 'fs' ? undefined : options.services?.[name]),
+    get: (name) => options.services?.[name],
   }
   apply(context, Config({
     engine: 'builtin',
@@ -71,6 +71,45 @@ test('a builtin conversion returns the canonical result shape', async () => {
     const rendered = definition.output.render({ input: file }, value)
     assert.equal(rendered[0].type, 'text')
     assert.match(rendered[0].text, /Converted/)
+  } finally {
+    await rm(directory, { recursive: true, force: true })
+  }
+})
+
+test('relative input and output follow the current DSH worktree and share its policy', async () => {
+  const session = { header: { cwd: join(tmpdir(), 'original') } }
+  const policy = { mode: 'workspace-write', workspaceRoot: join(tmpdir(), 'worktree') }
+  let resolutions = 0
+  const paths = []
+  const fs = {
+    resolve(path, { cwd }) { paths.push(cwd); return join(cwd, path) },
+    processPath: (path) => path,
+    stat: (path) => path.endsWith('.csv') ? { type: 'file' } : undefined,
+    readBytes: () => Buffer.from('城市,数量\n上海,2\n'),
+    writeText(path, text, expected, signal, writePolicy) {
+      assert.equal(writePolicy, policy)
+      assert.match(text, /\| 上海 \| 2 \|/)
+    },
+  }
+  const sandboxPolicy = { resolve(request) {
+    assert.equal(request.session, session)
+    resolutions++
+    return policy
+  } }
+  const tool = harness({ services: { fs, sandboxPolicy } })
+  const result = await tool.execute({ input: 'in.csv', output: 'out.md' }, { ...exec(), agent: { session } })
+  assert.equal(resolutions, 1)
+  assert.deepEqual(paths, [policy.workspaceRoot, policy.workspaceRoot])
+  assert.equal(result.outputPath, join(policy.workspaceRoot, 'out.md'))
+})
+
+test('a session policy cannot be bypassed by falling back to Node writes', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'dsh-markitdown-'))
+  try {
+    await writeFile(join(directory, 'in.txt'), 'keep me', 'utf8')
+    const sandboxPolicy = { resolve: () => ({ mode: 'read-only', workspaceRoot: directory }) }
+    const tool = harness({ services: { sandboxPolicy } })
+    await assert.rejects(() => tool.execute({ input: 'in.txt', output: 'out.md' }, exec()), /write policy/)
   } finally {
     await rm(directory, { recursive: true, force: true })
   }
