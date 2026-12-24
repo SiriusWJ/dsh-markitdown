@@ -85,10 +85,12 @@ async function api(path, init) {
 const notes = `MarkItDown as a DeepSeek Harness tool: one \`markitdown\` tool that turns PDF, Word, Excel,
 PowerPoint, HTML, CSV, EPUB, or a URL into Markdown an agent can read.
 
+Supported DSH versions: \`${manifest.engines.dsh}\`. The npm package of the same name is upstream, not this fork.
+
 ## Install
 
 \`\`\`sh
-dsh plugin --profile web add github:${owner}/${repo}
+dsh plugin --profile web add github:${owner}/${repo}#${tag}
 \`\`\`
 
 Or from the tarball attached below:
@@ -123,7 +125,7 @@ conversion, install \`markitdown[all]\` or \`uv\`.
   output is no longer corrupted on a Windows ANSI code page that is not UTF-8.
 - A missing input fails before any subprocess starts, with one clear sentence.
 - Package-manager download chatter is filtered out of the tool result.
-- 50 tests over synthetic OOXML fixtures — no network, Python, or MarkItDown required.
+- Tests use synthetic OOXML fixtures — no network, Python, or MarkItDown required.
 
 **Full Changelog**: https://github.com/${owner}/${repo}/commits/${tag}
 `

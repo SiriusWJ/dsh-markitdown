@@ -61,16 +61,16 @@ says so and names the command that unlocks full fidelity.
 
 ### Requirements
 
-This fork of [jiekesu967/dsh-markitdown](https://github.com/jiekesu967/dsh-markitdown) targets DSH 0.3. For DSH 0.1 / 0.2 use upstream. **The npm package with the same name is upstream, not this fork.**
+Version `0.3.1` of this [jiekesu967/dsh-markitdown](https://github.com/jiekesu967/dsh-markitdown) fork adds support for DSH `0.4.0-alpha.1` and retains DSH 0.3 support. For DSH 0.1 / 0.2 use upstream. **The npm package with the same name is upstream, not this fork.**
 
 ```jsonc
-"engines": { "dsh": "^0.3.0-rc.2" }
+"engines": { "dsh": "^0.3.0-rc.2 || ^0.4.0-alpha.1" }
 ```
 
 On Desktop, paste this URL into Plugin Manager, reload as prompted and start a **Standard** session. The built-in Chat preset in DSH `0.3.0-rc.3` only offers web tools.
 
 ```text
-https://github.com/SiriusWJ/dsh-markitdown/releases/download/v0.3.0/dsh-markitdown-0.3.0.tgz
+https://github.com/SiriusWJ/dsh-markitdown/releases/download/v0.3.1/dsh-markitdown-0.3.1.tgz
 ```
 
 For the CLI use Node `^24.22.3 || >=26.13.1`.
@@ -81,7 +81,7 @@ Every install below goes through `dsh plugin`, which runs pnpm, so make sure `pn
 ### From GitHub
 
 ```sh
-dsh plugin --profile web add github:SiriusWJ/dsh-markitdown#v0.3.0
+dsh plugin --profile web add github:SiriusWJ/dsh-markitdown#v0.3.1
 ```
 
 The compiled `lib/` is committed, so this path needs no build step.
@@ -91,7 +91,7 @@ The compiled `lib/` is committed, so this path needs no build step.
 Alternatively, install directly from the release URL:
 
 ```sh
-dsh plugin --profile web add https://github.com/SiriusWJ/dsh-markitdown/releases/download/v0.3.0/dsh-markitdown-0.3.0.tgz
+dsh plugin --profile web add https://github.com/SiriusWJ/dsh-markitdown/releases/download/v0.3.1/dsh-markitdown-0.3.1.tgz
 ```
 
 Restart `dsh web` and start a Standard session to use `markitdown`.

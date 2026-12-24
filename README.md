@@ -57,16 +57,16 @@ markitdown({ input: "https://example.com/spec.html" })
 
 ### 版本要求
 
-这是 [jiekesu967/dsh-markitdown](https://github.com/jiekesu967/dsh-markitdown) 的 DSH 0.3 兼容分支。DSH 0.1 / 0.2 用户请继续使用上游版本。**直接安装 npm 同名包会得到上游版本，而不是本分支。**
+这是 [jiekesu967/dsh-markitdown](https://github.com/jiekesu967/dsh-markitdown) 的兼容分支。插件 `0.3.1` 新增对 DSH `0.4.0-alpha.1` 的支持，保留 DSH 0.3 兼容性。DSH 0.1 / 0.2 用户请继续使用上游版本。**直接安装 npm 同名包会得到上游版本，而不是本分支。**
 
 ```jsonc
-"engines": { "dsh": "^0.3.0-rc.2" }
+"engines": { "dsh": "^0.3.0-rc.2 || ^0.4.0-alpha.1" }
 ```
 
 桌面版：在插件管理器中使用下面的安装地址，按提示重新加载后，新建**标准模式**会话。DSH `0.3.0-rc.3` 的内置聊天模式只提供网页工具。
 
 ```text
-https://github.com/SiriusWJ/dsh-markitdown/releases/download/v0.3.0/dsh-markitdown-0.3.0.tgz
+https://github.com/SiriusWJ/dsh-markitdown/releases/download/v0.3.1/dsh-markitdown-0.3.1.tgz
 ```
 
 命令行版需要 Node `^24.22.3 || >=26.13.1`。
@@ -77,7 +77,7 @@ https://github.com/SiriusWJ/dsh-markitdown/releases/download/v0.3.0/dsh-markitdo
 ### 从 GitHub 安装
 
 ```sh
-dsh plugin --profile web add github:SiriusWJ/dsh-markitdown#v0.3.0
+dsh plugin --profile web add github:SiriusWJ/dsh-markitdown#v0.3.1
 ```
 
 编译产物 `lib/` 已提交进仓库，这条路不需要任何构建步骤。
@@ -87,7 +87,7 @@ dsh plugin --profile web add github:SiriusWJ/dsh-markitdown#v0.3.0
 也可以通过 Release 地址直接安装：
 
 ```sh
-dsh plugin --profile web add https://github.com/SiriusWJ/dsh-markitdown/releases/download/v0.3.0/dsh-markitdown-0.3.0.tgz
+dsh plugin --profile web add https://github.com/SiriusWJ/dsh-markitdown/releases/download/v0.3.1/dsh-markitdown-0.3.1.tgz
 ```
 
 重启 `dsh web`，在标准模式下新建会话即可使用 `markitdown`。
